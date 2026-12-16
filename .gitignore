@@ -1,0 +1,22 @@
+# Python build and test outputs
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+
+# never commit weights, checkpoints, datasets or run outputs
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+runs/
+outputs/
+data/
+
+# the NVIDIA files are downloaded per user and must not be committed
+inference_grounding_ddp.py
+other_metric.py

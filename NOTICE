@@ -1,0 +1,58 @@
+SFID: Space-Factorized Instance Decoding
+Copyright 2026 The SFID authors
+
+The code of this repository is licensed under the Apache License, Version 2.0 (see LICENSE). The three trained parts of
+SFID (address head, set verifier, pixel refiner), distributed separately as safetensors files, are licensed by their
+authors under the Apache License, Version 2.0 as well.
+
+-----------------------------------------------------------------------------------------------------------------------
+Third-party code included in this repository
+-----------------------------------------------------------------------------------------------------------------------
+
+1. Parallel Instance Decoding (PID)
+   https://github.com/mbzuai-oryx/PID, commit 81dd3e89bd8f3c807c691ced0500c3aa4b266bd7
+   License: Apache License, Version 2.0.
+   Copied, with the edits named in each file's header: sfid/first_pass.py, sfid/box_step.py, sfid/prefix_cache.py,
+   parts of sfid/grounder.py, sfid/queries.py, the schedule in sfid/training.py, parts of
+   scripts/verify_public_export.py; sfid/la_parser.py, sfid/metrics.py, sfid/nvidia_files.py and sfid/benchmark.py
+   are adapted from PID's evaluation harness (paper_evaluation/LA-Rex-Protocol-Eval-v3).
+
+2. Segment Anything
+   https://github.com/facebookresearch/segment-anything, commit dca509fe793f601edb92606367a655c15ac00fdf
+   Copyright (c) Meta Platforms, Inc. and affiliates.
+   License: Apache License, Version 2.0 (sfid/third_party/LICENSE-segment-anything).
+   Files: sfid/third_party/sam_transformer.py, sfid/third_party/sam_common.py.
+
+3. CenterNet
+   https://github.com/xingyizhou/CenterNet, commit 4c50fd3a46bdf63dbf2082c5cbb3458d39579e6c
+   License: MIT (sfid/third_party/LICENSE-CenterNet).
+   File: sfid/third_party/centernet.py.
+
+-----------------------------------------------------------------------------------------------------------------------
+Not included: used by SFID, obtained by each user, under their own terms
+-----------------------------------------------------------------------------------------------------------------------
+
+4. The grounder: LocateAnything-3B (NVIDIA) as fine-tuned by PID
+   https://huggingface.co/shubhampatle/ParallelInstanceDecoding-LocateAnything-3B, revision
+   a9af5d4e08cf027ec60dc22ea676e578f0642418, based on https://huggingface.co/nvidia/LocateAnything-3B.
+   Its weights and model code carry the NVIDIA License shipped with them, whose use limitation reads: "The Work and any
+   derivative works thereof only may be used or intended for use non-commercially. [...] As used herein,
+   'non-commercially' means for research or evaluation purposes only." This repository contains none of its weights or
+   files. SFID downloads them from Hugging Face (or reads a local copy) and runs their code with trust_remote_code; any
+   use of SFID with this grounder is therefore subject to NVIDIA's license. SFID's trained parts read the grounder's
+   internal states and are of no use without it.
+
+5. Two evaluation files of NVIDIA's Eagle repository
+   https://github.com/NVlabs/Eagle, commit 783f656d127ee498137b5ff52603ce36c292d317:
+   Embodied/evaluation/inference_grounding_ddp.py (LocateAnything's answer parser) and
+   Embodied/evaluation/metrics/other_metric.py (LocateAnything's dense metrics).
+   Their headers read: "Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved. [...] Any use, reproduction,
+   disclosure or distribution of this software and related documentation without an express license agreement from
+   NVIDIA CORPORATION is strictly prohibited." They are not part of this repository. sfid/nvidia_files.py and
+   scripts/fetch_nvidia_files.py download them from NVIDIA's public repository on the user's machine, check their
+   SHA-256, and SFID's parser and scorer execute four functions of each from that download.
+
+6. Training data and initial weights (for training only)
+   The trained parts were trained on images of the LAE-FOD training annotations of DIOR and DOTA-v2, which are released
+   for non-commercial academic research. The pixel refiner was initialised from torchvision's ImageNet ResNet-18 weights
+   (resnet18-f37072fd.pth), which scripts/train_refiner.py reads from a path the user provides.

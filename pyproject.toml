@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sfid"
+version = "0.1.0"
+description = "Space-Factorized Instance Decoding (SFID) on a frozen LocateAnything grounder"
+requires-python = "==3.10.*"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+# The versions the paper's numbers were produced with. torch and torchvision are the CUDA 12.8 builds
+# (2.11.0+cu128, 0.26.0+cu128): install them first from the PyTorch index,
+#   pip install --index-url https://download.pytorch.org/whl/cu128 torch==2.11.0 torchvision==0.26.0
+# then this package (pip install -e .), whose pins they satisfy.
+dependencies = [
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "transformers==4.57.1",
+    "tokenizers==0.22.0",
+    "accelerate==1.5.2",          # transformers' low_cpu_mem_usage loading
+    "peft==0.12.0",               # imported by LocateAnything's model code
+    "safetensors==0.8.0",
+    "huggingface-hub==0.36.2",
+    "numpy==1.26.4",
+    "Pillow==11.1.0",
+    "requests==2.34.2",           # imported by LocateAnything's processor code
+    "lmdb==1.7.5",                # imported by LocateAnything's processor code
+    "opencv-python-headless==4.11.0.86",   # imported by LocateAnything's processor code (cv2)
+    "decord==0.6.0",              # imported by LocateAnything's processor code
+    "packaging==26.4",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools]
+packages = ["sfid", "sfid.third_party"]
+
+[tool.setuptools.package-data]
+"sfid.third_party" = ["LICENSE-*", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
