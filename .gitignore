@@ -16,7 +16,3 @@ dist/
 runs/
 outputs/
 data/
-
-# the NVIDIA files are downloaded per user and must not be committed
-inference_grounding_ddp.py
-other_metric.py

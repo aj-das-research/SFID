@@ -41,7 +41,7 @@ from .config import load_config, protocol_settings
 from .decode import decode_marks
 from .first_pass import LAYERS, PointPrefix, first_step
 from .grounder import load_grounder
-from .la_parser import la_native
+from .box_parser import la_native
 from .weights import load_heads
 
 

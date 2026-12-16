@@ -4,7 +4,7 @@
 #   (the research swapped methods on PID's decoder objects); the frozen drafter is the released address head
 #   (address_head.safetensors, --address-head) instead of the research training state, and the resume guard hashes that
 #   file and the grounder's repository and revision instead of the plan; scorer, parser and monitoring helpers come from
-#   sfid.metrics, sfid.la_parser and sfid.training; the code files of the resume guard are the release's; the docstring no
+#   sfid.scoring, sfid.box_parser and sfid.training; the code files of the resume guard are the release's; the docstring no
 #   longer cites internal notes.
 """Train SFID's set verifier on frozen states of the grounder and the frozen address head.
 
@@ -45,7 +45,7 @@ if str(ROOT) not in sys.path:
 FIXED = ('epochs', 'batch_images', 'lr', 'warmup_ratio', 'seed', 'limit_images', 'heldout_images', 'base_fan_in',
          'tau_choices', 'tau_heldout', 'max_marks', 'heldout_every')
 CODE = ('scripts/train_verifier.py', 'sfid/verifier.py', 'sfid/box_step.py', 'sfid/training.py', 'sfid/address_head.py',
-        'sfid/decode.py', 'sfid/first_pass.py', 'sfid/queries.py', 'sfid/metrics.py', 'sfid/la_parser.py')
+        'sfid/decode.py', 'sfid/first_pass.py', 'sfid/queries.py', 'sfid/scoring.py', 'sfid/box_parser.py')
 F1_GRID = tuple(round(0.05 * k, 2) for k in range(1, 15))     # held-out score thresholds 0.05 ... 0.7
 
 
@@ -79,18 +79,17 @@ def main():
     from PIL import Image
     from safetensors.torch import load_file
     from sfid import address_head as C
-    from sfid import metrics as scoring
+    from sfid import scoring
     from sfid import verifier as S
     from sfid.box_step import AddressedCrop, BoxStep, compact_round2_prompt, decode_prepared_image, point_to_norm
     from sfid.config import load_config
     from sfid.decode import decode_marks
     from sfid.first_pass import LAYERS, PointPrefix, first_step
     from sfid.grounder import load_grounder
-    from sfid.la_parser import la_native
+    from sfid.box_parser import la_native
     from sfid.queries import training_query
     from sfid.training import auroc, greedy_labels, iou as box_iou_py, param_groups, pid_lr_factor, sha256, \
         split_rows, truncate_log
-    upstream = scoring.load_upstream()
 
     if tuple(LAYERS) != S.LLM_LAYERS:
         raise RuntimeError(f'pass 1 layers {LAYERS} differ from the verifier\'s {S.LLM_LAYERS}')
@@ -256,7 +255,7 @@ def main():
                         continue
                     kept.append(b)
                 outputs.append(dict(uid=r['uid'], predictions=kept))
-            summ, _ = scoring.score(rows_h, outputs, 'boxes', upstream=upstream)
+            summ, _ = scoring.score(rows_h, outputs)
             ca = summ['scores']['class_aware']
             f = (ca['0.5']['f1'], ca['0.75']['f1'], ca['mean_f1_50_95'])
             if best is None or f[0] > best[1][0]:

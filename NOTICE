@@ -14,8 +14,9 @@ Third-party code included in this repository
    License: Apache License, Version 2.0.
    Copied, with the edits named in each file's header: sfid/first_pass.py, sfid/box_step.py, sfid/prefix_cache.py,
    parts of sfid/grounder.py, sfid/queries.py, the schedule in sfid/training.py, parts of
-   scripts/verify_public_export.py; sfid/la_parser.py, sfid/metrics.py, sfid/nvidia_files.py and sfid/benchmark.py
-   are adapted from PID's evaluation harness (paper_evaluation/LA-Rex-Protocol-Eval-v3).
+   scripts/verify_public_export.py; sfid/benchmark.py and parts of sfid/box_parser.py and sfid/scoring.py (the
+   mapping of answer labels to categories, the geometry checks of parsed answers, the per-image rates and their
+   aggregation) are adapted from PID's evaluation harness (paper_evaluation/LA-Rex-Protocol-Eval-v3).
 
 2. Segment Anything
    https://github.com/facebookresearch/segment-anything, commit dca509fe793f601edb92606367a655c15ac00fdf
@@ -42,17 +43,7 @@ Not included: used by SFID, obtained by each user, under their own terms
    use of SFID with this grounder is therefore subject to NVIDIA's license. SFID's trained parts read the grounder's
    internal states and are of no use without it.
 
-5. Two evaluation files of NVIDIA's Eagle repository
-   https://github.com/NVlabs/Eagle, commit 783f656d127ee498137b5ff52603ce36c292d317:
-   Embodied/evaluation/inference_grounding_ddp.py (LocateAnything's answer parser) and
-   Embodied/evaluation/metrics/other_metric.py (LocateAnything's dense metrics).
-   Their headers read: "Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved. [...] Any use, reproduction,
-   disclosure or distribution of this software and related documentation without an express license agreement from
-   NVIDIA CORPORATION is strictly prohibited." They are not part of this repository. sfid/nvidia_files.py and
-   scripts/fetch_nvidia_files.py download them from NVIDIA's public repository on the user's machine, check their
-   SHA-256, and SFID's parser and scorer execute four functions of each from that download.
-
-6. Training data and initial weights (for training only)
+5. Training data and initial weights (for training only)
    The trained parts were trained on images of the LAE-FOD training annotations of DIOR and DOTA-v2, which are released
    for non-commercial academic research. The pixel refiner was initialised from torchvision's ImageNet ResNet-18 weights
    (resnet18-f37072fd.pth), which scripts/train_refiner.py reads from a path the user provides.

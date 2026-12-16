@@ -74,7 +74,7 @@ def cmd_run(a):
 
 
 def cmd_score(a):
-    from sfid import metrics as M
+    from sfid import scoring as S
     from sfid.benchmark import read_jsonl
     records = read_jsonl(a.records)
     preds = {}
@@ -89,9 +89,9 @@ def cmd_score(a):
         raise ValueError(f'predictions cover {len(preds)} images: {len(missing)} test images missing (e.g. '
                          f'{missing[:3]}), {len(extra)} not in the records (e.g. {extra[:3]})')
     outputs = [dict(uid=r['uid'], predictions=preds[r['uid']]['predictions']) for r in records]
-    summary, per = M.score(records, outputs, 'boxes')
-    P, Rc, A = M.arrays(records, per, outputs)
-    boot = M.bootstrap(P, Rc, A, a.B, a.seed)
+    summary, per = S.score(records, outputs)
+    P, Rc, A = S.arrays(records, per, outputs)
+    boot = S.bootstrap(P, Rc, A, a.B, a.seed)
     result = dict(records=str(a.records), images=len(records), predictions=[str(p) for p in a.predictions],
                   bootstrap=dict(B=a.B, seed=a.seed, unit='test image'), metrics=boot,
                   class_aware=summary['scores']['class_aware'], invalid_geometry_outputs=summary['invalid_geometry_outputs'])
